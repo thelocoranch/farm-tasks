@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#FFF8E7">
+<title>Finca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<script src="../config.js"></script>
+<style>
+  :root{
+    --ink:#1B1B1F; --paper:#FFF8E7; --line:#1B1B1F;
+    --green:#2BB24C; --blue:#2F7DF6; --orange:#FF8A1F; --purple:#8E5BE8;
+    --yellow:#FFD23F; --red:#F0453A; --teal:#14B8A6; --pink:#F2559A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif}
+  #app{max-width:560px;margin:0 auto;padding:16px 14px 90px}
+  h1{font-size:30px;margin:6px 0 2px;font-weight:900;letter-spacing:-.5px}
+  h2{font-size:24px;margin:4px 0 14px;font-weight:900}
+  .sub{font-size:16px;font-weight:700;opacity:.75;margin-bottom:16px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .top .sp{flex:1}
+  .chip{border:3px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:900;
+    background:#fff;box-shadow:3px 3px 0 var(--line);font-size:14px}
+  .back{font-size:20px;font-weight:900;border:3px solid var(--line);background:#fff;
+    border-radius:14px;padding:8px 14px;box-shadow:3px 3px 0 var(--line)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tile{border:4px solid var(--line);border-radius:22px;padding:16px 12px;min-height:128px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    font-size:20px;font-weight:900;color:#fff;text-align:center;cursor:pointer;
+    box-shadow:5px 5px 0 var(--line);text-shadow:0 2px 0 rgba(0,0,0,.25);user-select:none}
+  .tile:active,.btn:active,.back:active,.chip:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
+  .tile .ic{font-size:44px;line-height:1;text-shadow:none}
+  .tile.wide{grid-column:1/-1;min-height:110px;flex-direction:row;gap:14px;font-size:24px}
+  .tile.dark{color:var(--ink);text-shadow:none}
+  .btn{display:block;width:100%;border:4px solid var(--line);border-radius:18px;padding:18px;
+    font-size:22px;font-weight:900;background:var(--green);color:#fff;box-shadow:5px 5px 0 var(--line);
+    margin-top:16px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink)}
+  .btn[disabled]{opacity:.5}
+  label{display:block;font-weight:900;font-size:18px;margin:16px 0 6px}
+  input[type=text],textarea,input[type=search]{width:100%;font-size:20px;padding:14px;border:4px solid var(--line);
+    border-radius:16px;background:#fff;font-family:inherit;font-weight:700}
+  textarea{min-height:110px}
+  .stepper{display:flex;align-items:center;gap:12px}
+  .stepper button{width:72px;height:72px;font-size:40px;font-weight:900;border:4px solid var(--line);
+    border-radius:18px;background:var(--yellow);box-shadow:4px 4px 0 var(--line)}
+  .stepper input{flex:1;text-align:center;font-size:40px;font-weight:900;padding:8px;border:4px solid var(--line);
+    border-radius:18px;height:72px;width:100%}
+  .card{background:#fff;border:4px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;
+    box-shadow:4px 4px 0 var(--line)}
+  .card .t{font-size:19px;font-weight:900}
+  .card .m{font-size:15px;font-weight:700;opacity:.7;margin-top:4px}
+  .card .btn{margin-top:10px;padding:12px;font-size:18px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:900;
+    border:2px solid var(--line);margin-right:6px}
+  .list{max-height:300px;overflow:auto;border:4px solid var(--line);border-radius:16px;background:#fff}
+  .list div{padding:12px 14px;font-size:18px;font-weight:800;border-bottom:2px solid #eee;cursor:pointer}
+  .list div.sel{background:var(--yellow)}
+  .photo{display:flex;gap:12px;align-items:center}
+  .photo img{width:84px;height:84px;object-fit:cover;border:4px solid var(--line);border-radius:14px}
+  .done{text-align:center;padding-top:40px}
+  .done .big{font-size:110px}
+  .err{background:var(--red);color:#fff;border:4px solid var(--line);border-radius:16px;padding:14px;font-weight:900;margin:10px 0}
+  .loading{text-align:center;font-size:24px;font-weight:900;padding-top:80px}
+  .map{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,78px);gap:8px;
+    background:#7CB342;border:4px solid var(--line);border-radius:22px;padding:10px;box-shadow:5px 5px 0 var(--line)}
+  .pad{border:4px solid var(--line);border-radius:16px;color:#fff;font-weight:900;font-size:17px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;cursor:pointer;
+    text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:3px 3px 0 var(--line)}
+  .mapsvg{width:100%;height:auto;background:#7CB342;border:4px solid var(--line);border-radius:22px;
+    box-shadow:5px 5px 0 var(--line);display:block}
+  .mapsvg polygon{cursor:pointer}
+  .mapsvg polygon:active{opacity:.75}
+  .lbl{font:900 52px "Trebuchet MS",Arial,sans-serif;fill:#fff;stroke:#1B1B1F;stroke-width:8px;paint-order:stroke;
+    text-anchor:middle;dominant-baseline:middle;cursor:pointer}
+  .lbl.sm{font-size:40px}
+  .pad small{font-size:14px;margin-top:4px}
+  .pad:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+  .farmbar{border:4px solid var(--line);border-radius:22px;padding:18px;color:#fff;font-size:30px;font-weight:900;
+    text-shadow:0 2px 0 rgba(0,0,0,.3);box-shadow:5px 5px 0 var(--line);margin-bottom:12px}
+  .tabs{display:flex;gap:10px;margin-bottom:12px}
+  .tabs .chip{flex:1;text-align:center}
+  .chip.on{background:var(--yellow)}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">⏳</div></div>
+
+<script>
+// The private link looks like .../worker/#k=CODE. The code is kept on the phone so the installed app opens without it.
+var CODE = (function(){
+  var m=(location.hash+'&'+location.search).match(/[#?&]k=([A-Za-z0-9_-]+)/), c=m?m[1]:'';
+  try{ if(c){localStorage.setItem('wk',c);history.replaceState(null,'',location.pathname)} else {c=localStorage.getItem('wk')||''} }catch(e){}
+  return c;
+})();
+function api(op, extra){
+  var body={action:'worker',op:op,k:CODE}; for(var x in extra)body[x]=extra[x];
+  return fetch(self.FARM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j.ok){var e=new Error(j.message||j.code);e.code=j.code;throw e}return j.result});
+}
+var S = {lang:'es', screen:'home', data:null, entry:{}, busy:false, err:''};
+
+var T = {
+ es:{hi:'¡Hola', today:'Hoy', checkin:'Llegué', checkout:'Me voy', animals:'Animales', tasks:'Mis tareas',
+   note:'Nota o foto', msg:'Escribir mensaje', recent:'Lo que mandé', inAt:'Entraste a las', outAt:'Saliste a las',
+   notIn:'No has marcado entrada hoy', what:'¿Qué pasó?', count:'Contar', treat:'Tratamiento', birth:'Nació',
+   death:'Murió', move:'Mover', sick:'Enfermo', where:'¿Dónde?', which:'¿Qué animal?', cattle:'Vacas', sheep:'Ovejas',
+   goat:'Cabras', howMany:'¿Cuántos?', product:'Medicina / producto', dose:'Dosis', notes:'Notas', addPhoto:'Foto',
+   send:'Enviar', sent:'¡Enviado!', sentSub:'Kemuel lo va a revisar.', again:'Mandar otro', home:'Inicio',
+   didIt:'Lo hice ✔', noTasks:'No tienes tareas abiertas 🎉', due:'Para', search:'Buscar arete o nombre',
+   group:'Grupo (sin arete)', pickAnimal:'Escoge el animal (si sabes cuál)', toWhere:'¿A dónde lo moviste?',
+   writeHere:'Escribe aquí lo que hiciste o lo que viste', badCode:'Este enlace no funciona. Pídele a Kemuel uno nuevo.',
+   pending:'Esperando', approved:'Aprobado', rejected:'No aprobado', logged:'Anotado', species:'¿Qué animales?', tapMap:'Toca el corral o potrero', closed:'La app de la finca todavía no está abierta. Kemuel te avisará.', whereToday:'¿En qué finca estás hoy?', farmTasks:'Tareas', report:'Reportar algo', clockIn:'Llegué', clockOut:'Me voy', hereSince:'Estás en', since:'desde', yours:'Tuya', changeFarm:'Cambiar finca', other:'Otro'},
+ en:{hi:'Hi', today:'Today', checkin:'I\'m here', checkout:'Leaving', animals:'Animals', tasks:'My tasks',
+   note:'Note or photo', msg:'Write a message', recent:'What I sent', inAt:'You came in at', outAt:'You left at',
+   notIn:'You haven\'t checked in today', what:'What happened?', count:'Count', treat:'Treatment', birth:'Born',
+   death:'Died', move:'Move', sick:'Sick', where:'Where?', which:'Which animal?', cattle:'Cattle', sheep:'Sheep',
+   goat:'Goats', howMany:'How many?', product:'Medicine / product', dose:'Dose', notes:'Notes', addPhoto:'Photo',
+   send:'Send', sent:'Sent!', sentSub:'Kemuel will review it.', again:'Send another', home:'Home',
+   didIt:'I did it ✔', noTasks:'No open tasks 🎉', due:'Due', search:'Search tag or name',
+   group:'Group (no tag)', pickAnimal:'Pick the animal (if you know it)', toWhere:'Where did you move it?',
+   writeHere:'Write what you did or saw', badCode:'This link doesn\'t work. Ask Kemuel for a new one.',
+   pending:'Waiting', approved:'Approved', rejected:'Not approved', logged:'Logged', species:'Which animals?', tapMap:'Tap the paddock', closed:'The farm app isn\'t open yet. Kemuel will let you know.', whereToday:'Which farm are you at today?', farmTasks:'Tasks', report:'Report something', clockIn:'I\'m here', clockOut:'Leaving', hereSince:'You\'re at', since:'since', yours:'Yours', changeFarm:'Change farm', other:'Other'}
+};
+function t(k){return (T[S.lang]||T.es)[k]||k}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var TYPES=[
+ {k:'Count',l:'count',ic:'🔢',c:'var(--blue)'},{k:'Treatment',l:'treat',ic:'💉',c:'var(--purple)'},
+ {k:'Birth',l:'birth',ic:'🍼',c:'var(--pink)'},{k:'Death',l:'death',ic:'🕊️',c:'#546E7A'},
+ {k:'Move',l:'move',ic:'🚚',c:'var(--orange)'},{k:'Sick',l:'sick',ic:'🤒',c:'var(--red)'}];
+var SPECIES=[{k:'Cattle',l:'cattle',ic:'🐄',c:'var(--orange)'},{k:'Sheep',l:'sheep',ic:'🐑',c:'var(--teal)'},
+ {k:'Goat',l:'goat',ic:'🐐',c:'var(--purple)'}];
+
+function places(){var seen={},out=[];S.data.paddocks.forEach(function(x){if(!seen[x.place]){seen[x.place]=1;out.push(x.place)}});out.push('Otro');return out}
+function openFarm(f){S.farm=f;try{localStorage.setItem('farm',f)}catch(e){};go('farm')}
+function go(screen){S.screen=screen;S.err='';render();window.scrollTo(0,0)}
+function setE(k,v){S.entry[k]=v}
+
+function load(){
+  if(!self.FARM_API){S.err='Not set up yet.';renderErr();return}
+  api('boot',{}).then(function(d){S.data=d;S.lang=d.lang==='en'?'en':'es';
+      try{var f=localStorage.getItem('farm');if(f&&d.farms.indexOf(f)>=0&&d.checkedIn&&d.checkedIn.kind==='Check-in'&&d.checkedIn.place===f){S.farm=f;S.screen='farm'}}catch(e){}
+      render()})
+    .catch(function(e){S.err=e.code==='not_available'?t('closed'):(e.code==='bad_code'||String(e.message).indexOf('CODE')>=0?t('badCode'):String(e.message||e));renderErr()});
+}
+function renderErr(){document.getElementById('app').innerHTML='<div class="err" style="font-size:22px;margin-top:40px">🔒 '+esc(S.err)+'</div>'}
+
+function send(entry){
+  if(S.busy)return; S.busy=true; render();
+  api('submit',{entry:entry}).then(function(r){
+      S.busy=false; S.data.checkedIn=r.checkedIn; S.data.recent=r.recent; S.lastId=r.id;
+      if(entry.kind==='Task done'){S.data.tasks=S.data.tasks.filter(function(x){return x.id!==entry.taskId})}
+      S.entry={}; go(entry.kind==='Check-in'?'farm':entry.kind==='Check-out'?'home':'done');
+    })
+    .catch(function(e){S.busy=false;S.err=e.code==='not_available'?t('closed'):String(e.message||e);render()});
+}
+
+function header(back){
+  return '<div class="top">'+(back?'<button class="back" onclick="go(\''+back+'\')">←</button>':'')+
+    '<div class="sp"></div><button class="chip" onclick="S.lang=S.lang===\'es\'?\'en\':\'es\';render()">'+
+    (S.lang==='es'?'English':'Español')+'</button></div>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'');
+}
+
+function tile(ic,label,color,onclick,extra){
+  return '<div class="tile '+(extra||'')+'" style="background:'+color+'" onclick="'+onclick+'"><span class="ic">'+ic+'</span><span>'+esc(label)+'</span></div>';
+}
+
+var SCREENS={
+ home:function(){
+   var d=S.data, ci=d.checkedIn, isIn=ci&&ci.kind==='Check-in';
+   var h=header()+'<h1>'+t('hi')+', '+esc(d.worker)+'! 👋</h1><div class="sub">'+
+     (isIn?t('hereSince')+' '+esc(ci.place||'')+' '+t('since')+' '+esc(ci.time):(ci?t('outAt')+' '+esc(ci.time):t('notIn')))+'</div>';
+   if(isIn&&ci.place){h+='<div class="grid">'+tile('🏠',t('clockOut')+' · '+ci.place,'var(--red)',"send({kind:'Check-out',place:"+esc(JSON.stringify(ci.place))+"})",'wide')+'</div>'}
+   h+='<h2 style="margin-top:20px">'+t('whereToday')+'</h2><div class="grid">';
+   d.farms.forEach(function(f){
+     var n=d.tasks.filter(function(x){return x.site===f}).length;
+     h+=tile(isIn&&ci.place===f?'📍':'🌾',f+(n?' ('+n+')':''),d.placeColors[f]||'#455A64',"openFarm("+esc(JSON.stringify(f))+")");
+   });
+   h+='</div>';
+   if(d.recent&&d.recent.length){
+     h+='<h2 style="margin-top:26px">'+t('recent')+'</h2>';
+     d.recent.forEach(function(r){
+       var st={Pending:['pending','var(--yellow)'],Approved:['approved','var(--green)'],Edited:['approved','var(--green)'],
+         Rejected:['rejected','var(--red)'],Logged:['logged','#ddd']}[r.status]||['pending','var(--yellow)'];
+       var tl=TYPES.filter(function(x){return x.k===r.type})[0];
+       var kl={'Check-in':'clockIn','Check-out':'clockOut','Task done':'didIt','Work note':'note','Message':'report'}[r.kind];
+       h+='<div class="card"><div class="t">'+esc(tl?t(tl.l):(kl?t(kl):r.kind))+(r.count?' · '+esc(r.count):'')+(r.place?' · '+esc(r.place):'')+(r.paddock?' / '+esc(r.paddock):'')+
+         '</div><div class="m"><span class="pill" style="background:'+st[1]+'">'+t(st[0])+'</span>'+esc(r.date)+' '+esc(r.time)+
+         (r.notes?' · '+esc(String(r.notes).slice(0,60)):'')+'</div></div>';
+     });
+   }
+   return h;
+ },
+ farm:function(){
+   var d=S.data, f=S.farm, ci=d.checkedIn, here=ci&&ci.kind==='Check-in'&&ci.place===f, color=d.placeColors[f]||'#455A64';
+   var n=d.tasks.filter(function(x){return x.site===f}).length;
+   var h=header('home')+'<div class="farmbar" style="background:'+color+'">🌾 '+esc(f)+'</div>'+
+     (here?'<div class="sub">'+t('hereSince')+' '+esc(f)+' '+t('since')+' '+esc(ci.time)+'</div>':'')+'<div class="grid">';
+   var fj=esc(JSON.stringify(f));
+   h+= here ? tile('🏠',t('clockOut'),'var(--red)',"send({kind:'Check-out',place:"+fj+"})",'wide')
+            : tile('✅',t('clockIn'),'var(--green)',"send({kind:'Check-in',place:"+fj+"})",'wide');
+   h+=tile('📋',t('farmTasks')+(n?' ('+n+')':''),'var(--blue)',"go('tasks')");
+   h+=tile('🐄',t('animals'),'var(--orange)',"S.entry={kind:'Animal',place:"+fj+"};go('type')");
+   h+=tile('📣',t('report'),'var(--purple)',"S.entry={kind:'Message',place:"+fj+"};go('note')",'wide');
+   return h+'</div>';
+ },
+ type:function(){
+   var h=header(S.farm?'farm':'home')+'<h2>'+t('what')+'</h2><div class="grid">';
+   TYPES.forEach(function(x){h+=tile(x.ic,t(x.l),x.c,"setE('type','"+x.k+"');go(S.entry.place&&S.entry.type!=='Move'?'map':'place')")});
+   return h+'</div>';
+ },
+ place:function(){
+   var h=header('type')+'<h2>'+(S.entry.type==='Move'?t('toWhere'):t('where'))+'</h2><div class="grid">';
+   places().forEach(function(p){
+     var nm=p==='Otro'?t('other'):p;
+     h+=tile('📍',nm,S.data.placeColors[p]||'#455A64',
+       "setE('place',"+esc(JSON.stringify(p))+");delete S.entry.paddock;go('"+(p==='Otro'?'species':'map')+"')");
+   });
+   return h+'</div>';
+ },
+ map:function(){
+   var pl=S.entry.place, pads=S.data.paddocks.filter(function(x){return x.place===pl});
+   var shaped=pads.filter(function(x){return x.shape}), rest=pads.filter(function(x){return !x.shape});
+   function cnt(x){return S.data.animals.filter(function(a){return a.place===pl&&a.paddock===x.name}).length}
+   function tap(x){return "setE('paddock',"+esc(JSON.stringify(x.name))+");go('species')"}
+   var h=header(S.entry.type==='Move'?'place':'type')+'<h2>🗺️ '+esc(pl)+'</h2><div class="sub">'+t('tapMap')+'</div>';
+   if(shaped.length){
+     var xs=[],ys=[],polys=shaped.map(function(x){
+       var pts=String(x.shape).trim().split(/\s+/).map(function(p){var a=p.split(',');return [+a[0],+a[1]]})
+         .filter(function(a){return isFinite(a[0])&&isFinite(a[1])});
+       pts.forEach(function(a){xs.push(a[0]);ys.push(a[1])});return {x:x,pts:pts}});
+     var pad=20,minX=Math.min.apply(0,xs)-pad,minY=Math.min.apply(0,ys)-pad,
+       w=Math.max.apply(0,xs)-minX+pad,hh=Math.max.apply(0,ys)-minY+pad;
+     h+='<svg class="mapsvg" viewBox="'+minX+' '+minY+' '+w+' '+hh+'">';
+     polys.forEach(function(p){
+       h+='<polygon points="'+esc(p.pts.map(function(a){return a.join(',')}).join(' '))+'" fill="'+esc(p.x.color)+
+         '" stroke="#1B1B1F" stroke-width="7" stroke-linejoin="round" onclick="'+tap(p.x)+'"/>';
+     });
+     polys.forEach(function(p){
+       var cx=0,cy=0;p.pts.forEach(function(a){cx+=a[0];cy+=a[1]});cx/=p.pts.length;cy/=p.pts.length;
+       var n=cnt(p.x);
+       h+='<text x="'+cx+'" y="'+cy+'" class="lbl" onclick="'+tap(p.x)+'">'+esc(p.x.name)+'</text>'+
+         (n?'<text x="'+cx+'" y="'+(cy+54)+'" class="lbl sm" onclick="'+tap(p.x)+'">🐄 '+n+'</text>':'');
+     });
+     h+='</svg>';
+     rest.forEach(function(x){h+='<div class="tile wide" style="background:'+esc(x.color)+';margin-top:14px;min-height:80px" onclick="'+tap(x)+'">'+
+       '<span class="ic">📍</span><span>'+esc(x.name)+'</span></div>'});
+     return h;
+   }
+   h+='<div class="map">';
+   pads.forEach(function(x){
+     var n=cnt(x);
+     h+='<div class="pad" style="background:'+esc(x.color)+';grid-column:'+x.col+' / span '+x.w+';grid-row:'+x.row+' / span '+x.h+'"'+
+       ' onclick="'+tap(x)+'"><span>'+esc(x.name)+'</span>'+(n?'<small>🐄 '+n+'</small>':'')+'</div>';
+   });
+   return h+'</div>';
+ },
+ species:function(){
+   var h=header(S.entry.place==='Otro'?'place':'map')+'<h2>'+t('species')+'</h2><div class="grid">';
+   SPECIES.forEach(function(x){h+=tile(x.ic,t(x.l),x.c,"setE('species','"+x.k+"');go('form')",x.k==='Cattle'?'wide':'')});
+   return h+'</div>';
+ },
+ form:function(){
+   var e=S.entry, ty=e.type, sp=e.species;
+   var tyL=TYPES.filter(function(x){return x.k===ty})[0];
+   var h=header('species')+'<h2>'+tyL.ic+' '+t(tyL.l)+' · '+esc(e.place)+(e.paddock?' · '+esc(e.paddock):'')+'</h2>';
+   var needCount=(ty==='Count'||ty==='Birth'||ty==='Death'||ty==='Move'||sp!=='Cattle');
+   if(needCount){
+     if(e.count==null)e.count=(ty==='Count'?0:1);
+     h+='<label>'+t('howMany')+'</label><div class="stepper"><button onclick="bump(-1)">−</button>'+
+       '<input id="cnt" type="number" inputmode="numeric" value="'+esc(e.count)+'" oninput="setE(\'count\',this.value)">'+
+       '<button onclick="bump(1)">+</button></div>';
+   }
+   if(sp==='Cattle'&&ty!=='Count'){
+     h+='<label>'+t('pickAnimal')+'</label><input type="search" id="q" placeholder="'+t('search')+'" oninput="filterAnimals(this.value)">'+
+        '<div class="list" id="alist" style="margin-top:8px"></div>';
+   }
+   if(ty==='Treatment'){
+     h+='<label>'+t('product')+'</label><input type="text" id="trt" value="'+esc(e.treatment||'')+'" oninput="setE(\'treatment\',this.value)">'+
+        '<label>'+t('dose')+'</label><input type="text" id="dose" value="'+esc(e.dose||'')+'" oninput="setE(\'dose\',this.value)">';
+   }
+   h+='<label>'+t('notes')+'</label><textarea oninput="setE(\'notes\',this.value)">'+esc(e.notes||'')+'</textarea>'+photoBox()+
+      '<button class="btn" '+(S.busy?'disabled':'')+' onclick="send(S.entry)">'+(S.busy?'⏳':t('send')+' 🚀')+'</button>';
+   return h;
+ },
+ note:function(){
+   var e=S.entry;
+   return header(S.farm?'farm':'home')+'<h2>📣 '+t('report')+(e.place?' · '+esc(e.place):'')+'</h2>'+
+     '<textarea placeholder="'+t('writeHere')+'" oninput="setE(\''+(e.kind==='Message'?'raw':'notes')+'\',this.value)">'+
+     esc(e.raw||e.notes||'')+'</textarea>'+photoBox()+
+     '<button class="btn" '+(S.busy?'disabled':'')+' onclick="send(S.entry)">'+(S.busy?'⏳':t('send')+' 🚀')+'</button>';
+ },
+ tasks:function(){
+   var list=S.data.tasks.filter(function(x){return x.site===S.farm});
+   var h=header('farm')+'<h2>📋 '+t('farmTasks')+' · '+esc(S.farm)+'</h2>';
+   if(!list.length)return h+'<div class="card"><div class="t">'+t('noTasks')+'</div></div>';
+   list.forEach(function(x){
+     h+='<div class="card"><div class="t">'+esc(x.task)+'</div><div class="m">'+(x.mine?'<span class="pill" style="background:var(--yellow)">'+t('yours')+'</span>':'')+
+       (x.due?t('due')+' '+esc(x.due):'')+'</div><button class="btn" '+(S.busy?'disabled':'')+
+       ' onclick="send({kind:\'Task done\',taskId:'+esc(JSON.stringify(x.id))+',notes:'+esc(JSON.stringify(x.task))+'})">'+t('didIt')+'</button></div>';
+   });
+   return h;
+ },
+ done:function(){
+   return '<div class="done"><div class="big">🎉</div><h1>'+t('sent')+'</h1><div class="sub">'+t('sentSub')+' ('+esc(S.lastId)+')</div>'+
+     (S.farm?'<button class="btn" onclick="go(\'farm\')">'+esc(S.farm)+'</button>':'')+
+     '<button class="btn ghost" onclick="go(\'home\')">'+t('home')+'</button></div>';
+ }
+};
+
+function bump(n){var v=(parseInt(S.entry.count,10)||0)+n; if(v<0)v=0; S.entry.count=v; document.getElementById('cnt').value=v}
+
+function filterAnimals(q){
+  var box=document.getElementById('alist'); if(!box)return;
+  q=String(q||'').toLowerCase().trim();
+  var e=S.entry;
+  var list=S.data.animals.filter(function(a){
+    return (!e.species||a.species===e.species)&&(!q||(a.tag+' '+a.name+' '+a.place+' '+a.paddock).toLowerCase().indexOf(q)>=0)});
+  list.sort(function(a,b){return (b.place===e.place)-(a.place===e.place)||(b.paddock===e.paddock)-(a.paddock===e.paddock)});
+  var html='<div onclick="pickAnimal(-1)" class="'+(S.entry.tag===undefined?'sel':'')+'">'+t('group')+'</div>';
+  list.slice(0,60).forEach(function(a){
+    var i=S.data.animals.indexOf(a);
+    html+='<div onclick="pickAnimal('+i+')" class="'+(S.entry.animalIdx===i?'sel':'')+'">🏷️ '+esc(a.name||a.tag)+
+      ' <span style="opacity:.6">· '+esc(a.place)+(a.paddock?' / '+esc(a.paddock):'')+'</span></div>';
+  });
+  box.innerHTML=html;
+}
+function pickAnimal(i){
+  if(i<0){delete S.entry.animalIdx;delete S.entry.tag;delete S.entry.animalId}
+  else{var a=S.data.animals[i];S.entry.animalIdx=i;S.entry.tag=(a.tag?a.tag+' ':'')+a.name;S.entry.animalId=a.id}
+  filterAnimals(document.getElementById('q').value);
+}
+
+function photoBox(){
+  var p=S.entry.photo;
+  return '<label>'+t('addPhoto')+'</label><div class="photo">'+
+    (p?'<img src="data:'+p.mime+';base64,'+p.data+'">':'')+
+    '<label class="chip" style="margin:0;padding:14px 18px;font-size:18px;cursor:pointer">📷 '+t('addPhoto')+
+    '<input type="file" accept="image/*" capture="environment" style="display:none" onchange="readPhoto(this)"></label></div>';
+}
+function readPhoto(inp){
+  var f=inp.files&&inp.files[0]; if(!f)return;
+  var img=new Image(), url=URL.createObjectURL(f);
+  img.onload=function(){
+    var max=1280, w=img.width, h=img.height, s=Math.min(1,max/Math.max(w,h));
+    var c=document.createElement('canvas'); c.width=Math.round(w*s); c.height=Math.round(h*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    S.entry.photo={mime:'image/jpeg',data:c.toDataURL('image/jpeg',0.8).split(',')[1]};
+    URL.revokeObjectURL(url); render();
+  };
+  img.src=url;
+}
+
+function render(){
+  if(!S.data){return}
+  var app=document.getElementById('app');
+  var fn=SCREENS[S.screen]||SCREENS.home;
+  app.innerHTML=fn();
+  if(S.screen==='form'&&document.getElementById('alist'))filterAnimals('');
+}
+
+load();
+</script>
+</body>
+</html>
