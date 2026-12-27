@@ -154,15 +154,11 @@ function settings() {
     : !canPush() ? '<p class="muted">Install the app first, then open it from its icon to turn these on.</p>' : Notification.permission === 'denied' ? '<p class="muted">They\'re blocked. In your phone\'s Settings, open Apps, Farm Tasks (or Chrome), Notifications, and allow them.</p>' : '<button class="go" data-fs="on">Turn on notifications</button>') + '</div>';
   if (info.owner) h += '<details class="box"><summary style="font-weight:600;min-height:32px;cursor:pointer">Who can open this app</summary><p class="muted" style="margin:8px 0">Anyone added here gets the whole app, money page included. Workers get their own smaller app instead.</p><label class="sw"><input type="checkbox" data-workers' + (info.workers ? ' checked' : '') + '>Worker app is open</label>' +
     (people ? people.map(p => '<div class="line"><span>' + esc(p) + '</span><button data-fs="drop" data-who="' + esc(p) + '">Remove</button></div>').join('') + '<form data-add style="display:flex;flex-direction:column;gap:10px;margin-top:8px"><input type="email" placeholder="Their email" aria-label="Email to add" required><button>Add this person</button></form>' : '<button data-fs="people">Show the list</button>') + '</details>';
-  if (info.owner && info.aiSetup) h += '<details class="box" data-ai><summary style="font-weight:600;min-height:32px;cursor:pointer">Claude in this app: ' + (info.ai ? 'connected' : 'not connected') + '</summary>' + (info.ai
-    ? '<p class="muted" style="margin:8px 0">Claude reads what you say or type and sorts it. It uses your own Claude account, up to 200 messages a day.</p><button data-fs="aiOff">Disconnect</button>'
-    : '<p class="muted" style="margin:8px 0">Make a key at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>, copy it, and paste it here. It is kept on your private server and never shown again.</p><form data-aikey style="display:flex;flex-direction:column;gap:10px"><input type="password" autocomplete="off" placeholder="Starts with sk-ant-" aria-label="Claude key" required><button class="go">Connect Claude</button></form>') + '</details>';
   h += '<p class="muted" style="text-align:center">Signed in as ' + esc(info.email) + ' <button data-fs="out" style="border:0;background:none;color:#1E5FB4">Sign out</button></p>';
   // Setup sits on top until it's done, then moves to the bottom.
   const app = document.getElementById('fs-app'), top = !standalone || (canPush() && Notification.permission === 'default');
   if (top !== ($.nextElementSibling === app)) app[top ? 'before' : 'after']($);
-  const open = [...$.querySelectorAll('details')].map(d => [d.matches('[data-ai]'), d.open]); $.innerHTML = h;
-  $.querySelectorAll('details').forEach(d => { d.open = open.some(o => o[0] === d.matches('[data-ai]') && o[1]); });
+  const open = $.querySelector('details[open]'); $.innerHTML = h; if (open && $.querySelector('details')) $.querySelector('details').open = true;
 }
 const say = t => { note = t; settings(); };
 $.addEventListener('click', async e => {
@@ -178,7 +174,6 @@ $.addEventListener('click', async e => {
     }
     if (a === 'test') { await api('test'); return say('Test sent. It should ring in a few seconds.'); }
     if (a === 'off') { const s = await sub(); if (s) await s.unsubscribe(); await api('subscribe', { sub: null }); info.subscribed = false; return say('Notifications are off on this phone.'); }
-    if (a === 'aiOff') { if (b.textContent === 'Disconnect') { b.disabled = false; b.textContent = 'Tap again to disconnect'; return; } await api('aiKey', { key: '' }); return location.reload(); }
     if (a === 'people') { people = await api('people'); return settings(); }
     if (a === 'drop') { if (b.textContent === 'Remove') { b.disabled = false; b.textContent = 'Tap again to remove'; return; } people = await api('people', { remove: b.dataset.who }); return settings(); }
     if (a === 'out') { const s = await sub(); if (s) await s.unsubscribe(); await api('signOut').catch(() => {}); await box.del('token'); await box.del('screens'); Object.keys(localStorage).filter(k => /^farm\./.test(k)).forEach(k => localStorage.removeItem(k)); location.reload(); }
@@ -186,9 +181,6 @@ $.addEventListener('click', async e => {
 });
 $.addEventListener('change', async e => { if ('workers' in e.target.dataset) { try { info.workers = await api('workers', { on: e.target.checked }); } catch (x) { say(x.message); } return; }
   const k = e.target.dataset.pref; if (!k) return; info.prefs[k] = e.target.checked; try { info.prefs = await api('prefs', { prefs: info.prefs }); } catch (x) { info.prefs[k] = !info.prefs[k]; say(x.message); } });
-$.addEventListener('submit', async e => { if (!e.target.matches('[data-aikey]')) return; e.preventDefault();
-  const i = e.target.querySelector('input'), b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Checking…';
-  try { await api('aiKey', { key: i.value.trim() }); i.value = ''; location.reload(); } catch (x) { say(x.message); } });
 $.addEventListener('submit', async e => { if (!e.target.matches('[data-add]')) return; e.preventDefault(); try { people = await api('people', { add: e.target.querySelector('input').value }); note = ''; settings(); } catch (x) { say(x.message); } });
 start();
 })();
