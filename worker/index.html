@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#FFF8E7">
 <title>Finca</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finca">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
@@ -116,8 +118,12 @@
 <script>
 // The private link looks like .../worker/#k=CODE. The code is kept on the phone so the installed app opens without it.
 var CODE = (function(){
+  // An iPhone home-screen app doesn't share Safari's storage and opens the manifest's start_url, so there the
+  // manifest is dropped and the code stays in the address: the saved icon then opens this exact link.
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios){var ml=document.querySelector('link[rel=manifest]');if(ml)ml.remove()}
   var m=(location.hash+'&'+location.search).match(/[#?&]k=([A-Za-z0-9_-]+)/), c=m?m[1]:'';
-  try{ if(c){localStorage.setItem('wk',c);history.replaceState(null,'',location.pathname)} else {c=localStorage.getItem('wk')||''} }catch(e){}
+  try{ if(c){localStorage.setItem('wk',c);if(!ios)history.replaceState(null,'',location.pathname)} else {c=localStorage.getItem('wk')||''} }catch(e){}
   return c;
 })();
 function api(op, extra){
