@@ -101,6 +101,10 @@
   .moon{background:#283593;color:#fff;border:4px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:900;font-size:19px;margin:10px 0;box-shadow:4px 4px 0 var(--line)}
   .moon small{display:block;font-size:14px;opacity:.85;margin-top:4px}.moon.cut{background:#1B5E20}
   input.date{width:100%;font-size:22px;padding:14px;border:4px solid var(--line);border-radius:16px;font-family:inherit;font-weight:800}
+  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 8px}
+  .quick button{border:4px solid var(--line);border-radius:18px;color:#fff;font-size:30px;font-weight:900;padding:10px 4px;
+    box-shadow:4px 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;cursor:pointer}
+  .quick button span{font-size:14px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
   .tabs{display:flex;gap:10px;margin-bottom:12px}
   .tabs .chip{flex:1;text-align:center}
   .chip.on{background:var(--yellow)}
@@ -141,7 +145,7 @@ var T = {
    requests:'Mis pedidos', st_Asked:'Pedido', st_Sent:'Enviado', st_Approved:'Aprobado', st_Yes:'Aprobado', st_Denied:'No aprobado', st_No:'No aprobado',
    full:'Completo', half:'Medio', off:'Libre', farmAt:'Finca', arriveAt:'Llegué a', every:'cada', daysW:'días', dueToday:'Toca hoy', next:'Próxima',
    health:'Salud', allGood:'Todos bien ✔', someSick:'Hay alguno mal', moonCut:'Hoy es día de cortar árboles 🪓', moonSoon:'Luna llena', cutDays:'Días de cortar',
-   more:'Más', routine:'Rutina', closed:'La app de la finca todavía no está abierta. Kemuel te avisará.', whereToday:'¿En qué finca estás hoy?', farmTasks:'Tareas', report:'Reportar algo', clockIn:'Llegué', clockOut:'Me voy', hereSince:'Estás en', since:'desde', yours:'Tuya', changeFarm:'Cambiar finca', other:'Otro'},
+   more:'Más', routine:'Rutina', showMore:'Ver más', closed:'La app de la finca todavía no está abierta. Kemuel te avisará.', whereToday:'¿En qué finca estás hoy?', farmTasks:'Tareas', report:'Reportar algo', clockIn:'Llegué', clockOut:'Me voy', hereSince:'Estás en', since:'desde', yours:'Tuya', changeFarm:'Cambiar finca', other:'Otro'},
  en:{hi:'Hi', today:'Today', checkin:'I\'m here', checkout:'Leaving', animals:'Animals', tasks:'My tasks',
    note:'Note or photo', msg:'Write a message', recent:'What I sent', inAt:'You came in at', outAt:'You left at',
    notIn:'You haven\'t checked in today', what:'What happened?', count:'Count', treat:'Treatment', birth:'Born',
@@ -158,7 +162,7 @@ var T = {
    requests:'My requests', st_Asked:'Asked', st_Sent:'Sent', st_Approved:'Approved', st_Yes:'Approved', st_Denied:'Not approved', st_No:'Not approved',
    full:'Full', half:'Half', off:'Off', farmAt:'Farm', arriveAt:'I\'m at', every:'every', daysW:'days', dueToday:'Due today', next:'Next',
    health:'Health', allGood:'All fine ✔', someSick:'Some look sick', moonCut:'Today is a tree-cutting day 🪓', moonSoon:'Full moon', cutDays:'Cutting days',
-   more:'More', routine:'Routine', closed:'The farm app isn\'t open yet. Kemuel will let you know.', whereToday:'Which farm are you at today?', farmTasks:'Tasks', report:'Report something', clockIn:'I\'m here', clockOut:'Leaving', hereSince:'You\'re at', since:'since', yours:'Yours', changeFarm:'Change farm', other:'Other'}
+   more:'More', routine:'Routine', showMore:'Show more', closed:'The farm app isn\'t open yet. Kemuel will let you know.', whereToday:'Which farm are you at today?', farmTasks:'Tasks', report:'Report something', clockIn:'I\'m here', clockOut:'Leaving', hereSince:'You\'re at', since:'since', yours:'Yours', changeFarm:'Change farm', other:'Other'}
 };
 function t(k){return (T[S.lang]||T.es)[k]||k}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -172,12 +176,17 @@ var SPECIES=[{k:'Cattle',l:'cattle',ic:'🐄',c:'var(--orange)'},{k:'Sheep',l:'s
  {k:'Goat',l:'goat',ic:'🐐',c:'var(--purple)'}];
 
 function places(){var seen={},out=[];S.data.paddocks.forEach(function(x){if(!seen[x.place]){seen[x.place]=1;out.push(x.place)}});out.push('Otro');return out}
-function openFarm(f){S.farm=f;try{localStorage.setItem('farm',f)}catch(e){};S.ask=null;render()}
+function openFarm(f){S.farm=f;S.showAll=0;try{localStorage.setItem('farm',f)}catch(e){};S.ask=null;render()}
 function curFarm(){var d=S.data,ci=d.checkedIn;if(ci&&ci.kind==='Check-in'&&ci.place)return ci.place;if(S.farm&&d.farms.indexOf(S.farm)>=0)return S.farm;return d.farms[0]}
 var DOW={es:['dom','lun','mar','mié','jue','vie','sáb'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
 var MON={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 function pd(iso){var a=String(iso).split('-');return new Date(+a[0],+a[1]-1,+a[2],12)}
-function fd(iso){if(!iso)return '';var d=pd(iso);return DOW[S.lang][d.getDay()]+' '+d.getDate()+' '+MON[S.lang][d.getMonth()]}
+// Tasks sheet dates look like "Thu Dec 3, 2026"; turn them into yyyy-MM-dd.
+var MON3={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function toIso(v){v=String(v||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+  var m=v.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/);if(m&&MON3[m[1].toLowerCase()])return m[3]+'-'+('0'+MON3[m[1].toLowerCase()]).slice(-2)+'-'+('0'+m[2]).slice(-2);
+  m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);return ''}
+function fd(iso){iso=toIso(iso);if(!iso)return '';var d=pd(iso);return DOW[S.lang][d.getDay()]+' '+d.getDate()+' '+MON[S.lang][d.getMonth()]}
 function addD(iso,n){var d=pd(iso);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 // Moon (same math and rule as Farm Tasks: cut only in the 4 days before the full moon).
 function moonPhase(n){
@@ -207,9 +216,14 @@ function moonBanner(today){
 function go(screen){S.screen=screen;S.err='';render();window.scrollTo(0,0)}
 function setE(k,v){S.entry[k]=v}
 
+function prep(d){
+  (d.tasks||[]).forEach(function(x){x.due=toIso(x.due)});
+  (d.tasks||[]).sort(function(a,b){return (b.mine-a.mine)||((a.due||'9999').localeCompare(b.due||'9999'))});
+  return d;
+}
 function load(){
   if(!self.FARM_API){S.err='Not set up yet.';renderErr();return}
-  api('boot',{}).then(function(d){S.data=d;S.lang=d.lang==='en'?'en':'es';
+  api('boot',{}).then(function(d){S.data=prep(d);S.lang=d.lang==='en'?'en':'es';
       try{var f=localStorage.getItem('farm');if(f&&d.farms.indexOf(f)>=0)S.farm=f}catch(e){}
       render()})
     .catch(function(e){S.err=e.code==='not_available'?t('closed'):(e.code==='bad_code'||String(e.message).indexOf('CODE')>=0?t('badCode'):String(e.message||e));renderErr()});
@@ -219,7 +233,7 @@ function renderErr(){document.getElementById('app').innerHTML='<div class="err" 
 function send(entry){
   if(S.busy)return; S.busy=true; render();
   api('submit',{entry:entry}).then(function(r){
-      S.busy=false; S.lastId=r.id; delete r.id; S.data=r; S.ask=null;
+      S.busy=false; S.lastId=r.id; delete r.id; S.data=prep(r); S.ask=null;
       var quiet=['Check-in','Check-out','Task done','New task'].indexOf(entry.kind)>=0;
       S.entry={}; go(quiet?'home':'done');
     })
@@ -254,6 +268,11 @@ var SCREENS={
    if(d.hours){var c=d.hours.current;
      h+='<div class="box tap" onclick="go(\'hours\')"><div class="row"><b>⏱️ '+t('myHours')+'</b><span>'+t('thisWeek')+': <b>'+c.worked+'</b> '+t('days')+' · <b>'+c.hours+'</b> '+t('hrs')+'</span></div>'+weekStrip(c,today)+'</div>';
    }
+   // quick buttons
+   h+='<div class="quick">'+
+     '<button style="background:var(--orange)" onclick="S.entry={kind:\'Day off\',type:\'Full\'};go(\'dayoff\')">🌴<span>'+t('dayOff')+'</span></button>'+
+     '<button style="background:var(--purple)" onclick="S.entry={kind:\'Message\',place:'+fj+'};go(\'note\')">📣<span>'+t('report')+'</span></button>'+
+     '<button style="background:var(--teal)" onclick="S.entry={kind:\'Animal\',place:'+fj+'};go(\'type\')">🐄<span>'+t('animals')+'</span></button></div>';
    // my list
    var mine=d.tasks.filter(function(x){return x.mine}), sent=d.sentTasks||[];
    h+='<h2>✅ '+t('myList')+'</h2>';
@@ -265,13 +284,10 @@ var SCREENS={
    var rs=(d.routines||[]).filter(function(x){return x.farm===f}), ft=d.tasks.filter(function(x){return !x.mine&&x.site===f});
    h+='<h2 style="margin-top:26px">🌾 '+t('farmList')+'</h2>'+(isIn?'':farmChips(f))+'<div class="sub">'+t('farmListSub')+'</div>';
    rs.sort(function(a,b){return a.due.localeCompare(b.due)}).forEach(function(x){h+=routineRow(x)});
-   ft.forEach(function(x){h+=checkRow(x,sent)});
+   var lim=S.showAll?ft.length:8;
+   ft.slice(0,lim).forEach(function(x){h+=checkRow(x,sent)});
+   if(ft.length>lim)h+='<button class="btn ghost" onclick="S.showAll=1;render()">'+t('showMore')+' ('+(ft.length-lim)+')</button>';
    if(!rs.length&&!ft.length)h+='<div class="card"><div class="t">'+t('noTasks')+'</div></div>';
-   // more
-   h+='<h2 style="margin-top:26px">'+t('more')+'</h2><div class="grid">'+
-     tile('🌴',t('dayOff'),'var(--orange)',"S.entry={kind:'Day off',type:'Full'};go('dayoff')")+
-     tile('📣',t('report'),'var(--purple)',"S.entry={kind:'Message',place:"+fj+"};go('note')")+
-     tile('🐄',t('animals'),'var(--teal)',"S.entry={kind:'Animal',place:"+fj+"};go('type')",'wide')+'</div>';
    if(d.recent&&d.recent.length){
      h+='<h2 style="margin-top:26px">'+t('recent')+'</h2>';
      d.recent.forEach(function(r){
