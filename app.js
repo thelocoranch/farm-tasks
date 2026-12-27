@@ -43,17 +43,63 @@ const sample = {
     const t = r.text, a = t.search(/[{[]/), z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')); return JSON.parse(t.slice(a, z + 1));
   }
 };
+// Voice. Phones end speech recognition at every short pause, so it is started again until the person taps Done.
+// A panel shows the words as they come; the screens get the whole text so far each time.
 function dictation() {
   const R = self.SpeechRecognition || self.webkitSpeechRecognition; if (!R) return null;
-  let r = null, on = {};
-  return { onPartial: f => { on.p = f; }, onFinal: f => { on.f = f; }, onState: f => { on.s = f; }, stop: async () => { if (r) r.stop(); },
-    start: () => new Promise((ok, no) => {
-      r = new R(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = false;
-      r.onstart = () => { on.s && on.s({ state: 'listening' }); ok(); };
-      r.onresult = e => { const x = e.results[e.results.length - 1], text = x[0].transcript.trim(); if (x.isFinal) on.f && on.f({ text }); else on.p && on.p({ text }); };
-      r.onerror = e => { const x = Object.assign(new Error(e.error), { code: /not-allowed|service/.test(e.error) ? 'not_granted' : e.error }); no(x); };
-      r.onend = () => { on.s && on.s({ state: 'idle' }); }; r.start();
-    }) };
+  const QUIET = 60000, android = /Android/.test(navigator.userAgent), on = {}; let run = null;
+  const join = (a, b) => (a && b ? a + ' ' : a) + b;
+  // Android repeats the whole phrase in each new result ("feed", "feed the", ...), computers send only the new part.
+  const phrase = list => { let out = ''; for (const x of list) { const t = x[0].transcript.trim(); const a = out.toLowerCase(), b = t.toLowerCase(); out = android && b.startsWith(a) ? t : android && a.startsWith(b) ? out : join(out, t); } return out; };
+  function start() {
+    return new Promise((ok, no) => {
+      if (run) return ok();
+      const me = run = { kept: '', now: '', want: true, fails: 0, heard: Date.now(), rec: null, over: false };
+      const text = () => join(me.kept, me.now);
+      const ui = voicePanel(() => stop(), () => { me.kept = me.now = ''; me.cancel = true; finish(); });
+      const finish = msg => {
+        if (me.over) return; me.over = true; me.want = false; run = null; clearInterval(me.timer); document.removeEventListener('visibilitychange', hide);
+        me.rec.onresult = me.rec.onend = me.rec.onerror = null; try { me.rec.abort(); } catch (e) {}
+        if (me.cancel) on.p && on.p({ text: '' }); else if (text()) on.f && on.f({ text: text() });
+        on.s && on.s({ state: 'idle' }); ui.close(msg);
+      };
+      me.finish = finish;
+      const hide = () => { if (document.hidden) finish(); };
+      const listen = () => {
+        const r = me.rec = new R(), began = Date.now();
+        r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true;
+        r.onstart = () => { ui.ready(); on.s && on.s({ state: 'listening' }); ok(); };
+        r.onresult = e => { me.now = phrase(e.results); me.heard = Date.now(); me.fails = 0; ui.show(text()); on.p && on.p({ text: text() }); };
+        r.onerror = e => {
+          if (/not-allowed|service/.test(e.error)) { finish('The microphone is blocked. In your phone\'s Settings, open Apps, Chrome, Permissions, and allow the microphone.'); no(Object.assign(new Error(e.error), { code: 'blocked' })); }
+          else if (e.error === 'network') { finish('Voice needs a signal. What you said so far is saved in the box.'); ok(); }
+          else if (e.error === 'audio-capture') { finish('The microphone is busy or missing.'); ok(); }
+        };
+        r.onend = () => {
+          me.kept = text(); me.now = '';
+          if (!me.want) return finish();
+          if (Date.now() - began < 400 && ++me.fails > 5) return finish('The microphone keeps stopping. What you said so far is saved in the box.');
+          setTimeout(() => { if (me.want) listen(); }, me.fails ? 300 : 0);
+        };
+        try { r.start(); } catch (e) { finish('Voice couldn\'t start. Try again.'); ok(); }
+      };
+      me.timer = setInterval(() => { if (Date.now() - me.heard > QUIET) stop(); }, 1000);
+      document.addEventListener('visibilitychange', hide); listen();
+    });
+  }
+  async function stop() { const me = run; if (!me || !me.want) return; me.want = false; try { me.rec.stop(); } catch (e) {} setTimeout(() => me.finish(), 1200); }
+  return { onPartial: f => { on.p = f; }, onFinal: f => { on.f = f; }, onState: f => { on.s = f; }, start, stop };
+}
+function voicePanel(done, cancel) {
+  document.getElementById('fs-voice')?.remove();
+  const d = document.createElement('div'); d.id = 'fs-voice'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Voice');
+  d.innerHTML = '<div class="v-in"><p class="v-top"><i></i><span role="status">Starting…</span></p><p class="v-text"></p><div class="v-row"><button type="button" class="v-no">Cancel</button><button type="button" class="v-ok">Done</button></div></div>';
+  document.body.appendChild(d);
+  const top = d.querySelector('.v-top span'), box = d.querySelector('.v-text'), no = d.querySelector('.v-no'), ok = d.querySelector('.v-ok');
+  no.onclick = cancel; ok.onclick = () => { ok.disabled = true; top.textContent = 'Finishing…'; done(); }; ok.focus({ preventScroll: true });
+  return { ready: () => { if (!ok.disabled) { top.textContent = 'Listening. Take your time, pauses are fine.'; d.classList.add('on'); } },
+    show: t => { box.textContent = t; box.scrollTop = box.scrollHeight; },
+    close: msg => { if (!msg) return d.remove(); d.classList.remove('on'); top.textContent = msg; no.remove(); ok.disabled = false; ok.textContent = 'OK'; ok.onclick = () => d.remove(); } };
 }
 const db = { doc: () => ({ set: entry => api('history', { entry }) }),
   collection: () => ({ orderBy: () => ({ limit: () => ({ get: async () => ({ docs: ((info && info.history) || []).map(h => ({ data: () => h })) }) }) }) }) };
