@@ -107,6 +107,8 @@
   .quick button{border:4px solid var(--line);border-radius:18px;color:#fff;font-size:30px;font-weight:900;padding:10px 4px;
     box-shadow:4px 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;cursor:pointer}
   .quick button span{font-size:14px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .grp{font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px;opacity:.7}
+  .langs{display:flex;gap:6px}.langs .chip{padding:6px 9px;font-size:13px}
   .tabs{display:flex;gap:10px;margin-bottom:12px}
   .tabs .chip{flex:1;text-align:center}
   .chip.on{background:var(--yellow)}
@@ -144,14 +146,14 @@ var T = {
    didIt:'Lo hice ✔', noTasks:'No tienes tareas abiertas 🎉', due:'Para', search:'Buscar arete o nombre',
    group:'Grupo (sin arete)', pickAnimal:'Escoge el animal (si sabes cuál)', toWhere:'¿A dónde lo moviste?',
    writeHere:'Escribe aquí lo que hiciste o lo que viste', badCode:'Este enlace no funciona. Pídele a Kemuel uno nuevo.',
-   pending:'Esperando', approved:'Aprobado', rejected:'No aprobado', logged:'Anotado', species:'¿Qué animales?', tapMap:'Toca el corral o potrero', myList:'Mi lista', farmList:'Lista de la finca', farmListSub:'Cosas generales. Si terminas lo tuyo, escoge de aquí.',
+   pending:'Esperando', approved:'Aprobado', rejected:'No aprobado', logged:'Anotado', species:'¿Qué animales?', tapMap:'Toca el corral o potrero', myList:'Mi lista', farmList:'Lista de la finca', farmListSub:'Lo que se hace siempre en esta finca. Cuando termines tu lista, sigue aquí.',
    addTask:'Añadir a mi lista', addTaskPh:'¿Qué hay que hacer?', waitingOk:'Esperando OK de Kemuel', sentOk:'Enviado ✔ esperando OK',
-   finished:'¿Lo terminaste?', yesSend:'Sí, enviar', no:'No', myHours:'Mis horas', thisWeek:'Esta semana', lastWeek:'Semana pasada',
+   finished:'¿Lo terminaste?', yesSend:'Sí, enviar', no:'No', myHours:'Mis días', fullN:'días completos', halfN:'medios días', dayRule:'Más de 5 horas entre llegar y salir = día completo.', thisWeek:'Esta semana', lastWeek:'Semana pasada',
    days:'días', hrs:'h', dayOff:'Pedir día libre', whichDay:'¿Qué día?', fullDay:'Día completo', halfDay:'Medio día', why:'¿Por qué? (opcional)',
    requests:'Mis pedidos', st_Asked:'Pedido', st_Sent:'Enviado', st_Approved:'Aprobado', st_Yes:'Aprobado', st_Denied:'No aprobado', st_No:'No aprobado',
    full:'Completo', half:'Medio', off:'Libre', farmAt:'Finca', arriveAt:'Llegué a', every:'cada', daysW:'días', dueToday:'Toca hoy', next:'Próxima',
    health:'Salud', allGood:'Todos bien ✔', someSick:'Hay alguno mal', moonCut:'Hoy es día de cortar árboles 🪓', moonSoon:'Luna llena', cutDays:'Días de cortar',
-   more:'Más', routine:'Rutina', showMore:'Ver más', closed:'La app de la finca todavía no está abierta. Kemuel te avisará.', whereToday:'¿En qué finca estás hoy?', farmTasks:'Tareas', report:'Reportar algo', clockIn:'Llegué', clockOut:'Me voy', hereSince:'Estás en', since:'desde', yours:'Tuya', changeFarm:'Cambiar finca', other:'Otro'},
+   more:'Más', routine:'Rutina', showMore:'Ver más', daily:'Diario', weekly:'Semanal', monthly:'Mensual', noRoutines:'Nada fijo en esta finca todavía.', closed:'La app de la finca todavía no está abierta. Kemuel te avisará.', whereToday:'¿En qué finca estás hoy?', farmTasks:'Tareas', report:'Reportar algo', clockIn:'Llegué', clockOut:'Me voy', hereSince:'Estás en', since:'desde', yours:'Tuya', changeFarm:'Cambiar finca', other:'Otro'},
  en:{hi:'Hi', today:'Today', checkin:'I\'m here', checkout:'Leaving', animals:'Animals', tasks:'My tasks',
    note:'Note or photo', msg:'Write a message', recent:'What I sent', inAt:'You came in at', outAt:'You left at',
    notIn:'You haven\'t checked in today', what:'What happened?', count:'Count', treat:'Treatment', birth:'Born',
@@ -161,14 +163,16 @@ var T = {
    didIt:'I did it ✔', noTasks:'No open tasks 🎉', due:'Due', search:'Search tag or name',
    group:'Group (no tag)', pickAnimal:'Pick the animal (if you know it)', toWhere:'Where did you move it?',
    writeHere:'Write what you did or saw', badCode:'This link doesn\'t work. Ask Kemuel for a new one.',
-   pending:'Waiting', approved:'Approved', rejected:'Not approved', logged:'Logged', species:'Which animals?', tapMap:'Tap the paddock', myList:'My list', farmList:'Farm list', farmListSub:'General work. When yours is done, pick from here.',
+   pending:'Waiting', approved:'Approved', rejected:'Not approved', logged:'Logged', species:'Which animals?', tapMap:'Tap the paddock', myList:'My list', farmList:'Farm list', farmListSub:'The regular work at this farm. When your list is done, carry on here.',
    addTask:'Add to my list', addTaskPh:'What needs doing?', waitingOk:'Waiting for Kemuel\'s OK', sentOk:'Sent ✔ waiting for OK',
-   finished:'Did you finish it?', yesSend:'Yes, send', no:'No', myHours:'My hours', thisWeek:'This week', lastWeek:'Last week',
+   finished:'Did you finish it?', yesSend:'Yes, send', no:'No', myHours:'My days', fullN:'full days', halfN:'half days', dayRule:'More than 5 hours between arriving and leaving = full day.', thisWeek:'This week', lastWeek:'Last week',
    days:'days', hrs:'h', dayOff:'Ask for a day off', whichDay:'Which day?', fullDay:'Full day', halfDay:'Half day', why:'Why? (optional)',
    requests:'My requests', st_Asked:'Asked', st_Sent:'Sent', st_Approved:'Approved', st_Yes:'Approved', st_Denied:'Not approved', st_No:'Not approved',
    full:'Full', half:'Half', off:'Off', farmAt:'Farm', arriveAt:'I\'m at', every:'every', daysW:'days', dueToday:'Due today', next:'Next',
    health:'Health', allGood:'All fine ✔', someSick:'Some look sick', moonCut:'Today is a tree-cutting day 🪓', moonSoon:'Full moon', cutDays:'Cutting days',
-   more:'More', routine:'Routine', showMore:'Show more', closed:'The farm app isn\'t open yet. Kemuel will let you know.', whereToday:'Which farm are you at today?', farmTasks:'Tasks', report:'Report something', clockIn:'I\'m here', clockOut:'Leaving', hereSince:'You\'re at', since:'since', yours:'Yours', changeFarm:'Change farm', other:'Other'}
+   more:'More', routine:'Routine', showMore:'Show more', daily:'Daily', weekly:'Weekly', monthly:'Monthly', noRoutines:'Nothing set for this farm yet.', closed:'The farm app isn\'t open yet. Kemuel will let you know.', whereToday:'Which farm are you at today?', farmTasks:'Tasks', report:'Report something', clockIn:'I\'m here', clockOut:'Leaving', hereSince:'You\'re at', since:'since', yours:'Yours', changeFarm:'Change farm', other:'Other'}
+,
+ de:{"hi": "Hallo", "today": "Heute", "checkin": "Ich bin da", "checkout": "Ich gehe", "animals": "Tiere", "tasks": "Meine Aufgaben", "note": "Notiz oder Foto", "msg": "Nachricht schreiben", "recent": "Was ich geschickt habe", "inAt": "Gekommen um", "outAt": "Gegangen um", "notIn": "Heute noch nicht eingestempelt", "what": "Was ist passiert?", "count": "Zählen", "treat": "Behandlung", "birth": "Geboren", "death": "Gestorben", "move": "Umsetzen", "sick": "Krank", "where": "Wo?", "which": "Welches Tier?", "cattle": "Rinder", "sheep": "Schafe", "goat": "Ziegen", "howMany": "Wie viele?", "product": "Medikament / Mittel", "dose": "Dosis", "notes": "Notizen", "addPhoto": "Foto", "send": "Senden", "sent": "Gesendet!", "sentSub": "Kemuel schaut es sich an.", "again": "Noch eins senden", "home": "Start", "didIt": "Erledigt ✔", "noTasks": "Keine offenen Aufgaben 🎉", "due": "Bis", "search": "Ohrmarke oder Name suchen", "group": "Gruppe (ohne Ohrmarke)", "pickAnimal": "Tier wählen (wenn du es weißt)", "toWhere": "Wohin hast du es gebracht?", "writeHere": "Schreib hier, was du gemacht oder gesehen hast", "badCode": "Dieser Link funktioniert nicht. Frag Kemuel nach einem neuen.", "pending": "Wartet", "approved": "Genehmigt", "rejected": "Nicht genehmigt", "logged": "Notiert", "species": "Welche Tiere?", "tapMap": "Tippe auf die Weide oder den Pferch", "myList": "Meine Liste", "farmList": "Liste der Farm", "farmListSub": "Die feste Arbeit auf dieser Farm. Wenn deine Liste fertig ist, mach hier weiter.", "addTask": "Zu meiner Liste hinzufügen", "addTaskPh": "Was muss gemacht werden?", "waitingOk": "Wartet auf Kemuels OK", "sentOk": "Gesendet ✔ wartet auf OK", "finished": "Bist du fertig?", "yesSend": "Ja, senden", "no": "Nein", "myHours": "Meine Tage", "fullN": "ganze Tage", "halfN": "halbe Tage", "dayRule": "Mehr als 5 Stunden zwischen Kommen und Gehen = ganzer Tag.", "thisWeek": "Diese Woche", "lastWeek": "Letzte Woche", "days": "Tage", "hrs": "Std.", "dayOff": "Freien Tag beantragen", "whichDay": "Welcher Tag?", "fullDay": "Ganzer Tag", "halfDay": "Halber Tag", "why": "Warum? (optional)", "requests": "Meine Anträge", "st_Asked": "Beantragt", "st_Sent": "Gesendet", "st_Approved": "Genehmigt", "st_Yes": "Genehmigt", "st_Denied": "Abgelehnt", "st_No": "Abgelehnt", "full": "Ganz", "half": "Halb", "off": "Frei", "farmAt": "Farm", "arriveAt": "Ich bin in", "every": "alle", "daysW": "Tage", "dueToday": "Heute fällig", "next": "Nächste", "health": "Gesundheit", "allGood": "Alle gesund ✔", "someSick": "Einige sind krank", "moonCut": "Heute ist ein Tag zum Bäumefällen 🪓", "moonSoon": "Vollmond", "cutDays": "Tage zum Fällen", "more": "Mehr", "routine": "Routine", "showMore": "Mehr zeigen", "daily": "Täglich", "weekly": "Wöchentlich", "monthly": "Monatlich", "noRoutines": "Für diese Farm ist noch nichts festgelegt.", "closed": "Die Farm-App ist noch nicht offen. Kemuel sagt dir Bescheid.", "whereToday": "Auf welcher Farm bist du heute?", "farmTasks": "Aufgaben", "report": "Etwas melden", "clockIn": "Ich bin da", "clockOut": "Ich gehe", "hereSince": "Du bist in", "since": "seit", "yours": "Deine", "changeFarm": "Farm wechseln", "other": "Andere"}
 };
 function t(k){return (T[S.lang]||T.es)[k]||k}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -184,8 +188,8 @@ var SPECIES=[{k:'Cattle',l:'cattle',ic:'🐄',c:'var(--orange)'},{k:'Sheep',l:'s
 function places(){var seen={},out=[];S.data.paddocks.forEach(function(x){if(!seen[x.place]){seen[x.place]=1;out.push(x.place)}});out.push('Otro');return out}
 function openFarm(f){S.farm=f;S.showAll=0;try{localStorage.setItem('farm',f)}catch(e){};S.ask=null;render()}
 function curFarm(){var d=S.data,ci=d.checkedIn;if(ci&&ci.kind==='Check-in'&&ci.place)return ci.place;if(S.farm&&d.farms.indexOf(S.farm)>=0)return S.farm;return d.farms[0]}
-var DOW={es:['dom','lun','mar','mié','jue','vie','sáb'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
-var MON={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+var DOW={es:['dom','lun','mar','mié','jue','vie','sáb'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],de:['So','Mo','Di','Mi','Do','Fr','Sa']};
+var MON={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],de:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']};
 function pd(iso){var a=String(iso).split('-');return new Date(+a[0],+a[1]-1,+a[2],12)}
 // Tasks sheet dates look like "Thu Dec 3, 2026"; turn them into yyyy-MM-dd.
 var MON3={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -222,14 +226,27 @@ function moonBanner(today){
 function go(screen){S.screen=screen;S.err='';render();window.scrollTo(0,0)}
 function setE(k,v){S.entry[k]=v}
 
+// Farms that don't show in the worker app.
+var HIDE_FARMS=["Chris's Farm"];
+// Language menu. Task names are translated by the server for display only; the Tasks sheet keeps its wording.
+var LANGS={en:'English',es:'Español',de:'Deutsch'};
+function setLang(k){
+  if(!LANGS[k])return; S.lang=k; try{localStorage.setItem('wlang',k)}catch(e){}
+  render();
+  api('boot',{lang:k}).then(function(d){if(S.lang===k){S.data=prep(d);render()}}).catch(function(){});
+}
 function prep(d){
+  d.farms=(d.farms||[]).filter(function(f){return HIDE_FARMS.indexOf(f)<0});
   (d.tasks||[]).forEach(function(x){x.due=toIso(x.due)});
   (d.tasks||[]).sort(function(a,b){return (b.mine-a.mine)||((a.due||'9999').localeCompare(b.due||'9999'))});
   return d;
 }
 function load(){
   if(!self.FARM_API){S.err='Not set up yet.';renderErr();return}
-  api('boot',{}).then(function(d){S.data=prep(d);S.lang=d.lang==='en'?'en':'es';
+  var saved='';try{saved=localStorage.getItem('wlang')||''}catch(e){}
+  if(LANGS[saved])S.lang=saved;
+  api('boot',{lang:S.lang&&saved?S.lang:''}).then(function(d){S.data=prep(d);if(!saved)S.lang=LANGS[d.lang]?d.lang:'es';
+      if(!saved&&S.lang!=='es'){setLang(S.lang);return}
       try{var f=localStorage.getItem('farm');if(f&&d.farms.indexOf(f)>=0)S.farm=f}catch(e){}
       render()})
     .catch(function(e){S.err=e.code==='not_available'?t('closed'):(e.code==='bad_code'||String(e.message).indexOf('CODE')>=0?t('badCode'):String(e.message||e));renderErr()});
@@ -238,7 +255,7 @@ function renderErr(){document.getElementById('app').innerHTML='<div class="err" 
 
 function send(entry){
   if(S.busy)return; S.busy=true; render();
-  api('submit',{entry:entry}).then(function(r){
+  api('submit',{entry:entry,lang:S.lang}).then(function(r){
       S.busy=false; S.lastId=r.id; delete r.id; S.data=prep(r); S.ask=null;
       var quiet=['Check-in','Check-out','Task done','New task'].indexOf(entry.kind)>=0;
       S.entry={}; go(quiet?'home':'done');
@@ -248,8 +265,8 @@ function send(entry){
 
 function header(back){
   return '<div class="top">'+(back?'<button class="back" onclick="go(\''+back+'\')">←</button>':'')+
-    '<div class="sp"></div><button class="chip" onclick="S.lang=S.lang===\'es\'?\'en\':\'es\';render()">'+
-    (S.lang==='es'?'English':'Español')+'</button></div>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'');
+    '<div class="sp"></div><div class="langs">'+Object.keys(LANGS).map(function(k){
+      return '<button class="chip'+(S.lang===k?' on':'')+'" onclick="setLang(\''+k+'\')">'+LANGS[k]+'</button>'}).join('')+'</div></div>'+(S.err?'<div class="err">'+esc(S.err)+'</div>':'');
 }
 
 function tile(ic,label,color,onclick,extra){
@@ -272,7 +289,7 @@ var SCREENS={
    h+='</div>';
    // hours
    if(d.hours){var c=d.hours.current;
-     h+='<div class="box tap" onclick="go(\'hours\')"><div class="row"><b>⏱️ '+t('myHours')+'</b><span>'+t('thisWeek')+': <b>'+c.worked+'</b> '+t('days')+' · <b>'+c.hours+'</b> '+t('hrs')+'</span></div>'+weekStrip(c,today)+'</div>';
+     h+='<div class="box tap" onclick="go(\'hours\')"><div class="row"><b>📅 '+t('myHours')+'</b><span>'+t('thisWeek')+': '+daysTxt(c)+'</span></div>'+weekStrip(c,today)+'</div>';
    }
    // quick buttons
    h+='<div class="quick">'+
@@ -287,13 +304,16 @@ var SCREENS={
    (d.added||[]).forEach(function(x){h+='<div class="check wait"><span class="box2">⏳</span><div><div class="t">'+esc(x.task)+'</div><div class="m">'+t('waitingOk')+(x.site?' · '+esc(x.site):'')+'</div></div></div>'});
    h+='<button class="btn ghost" onclick="S.entry={kind:\'New task\',place:'+fj+'};go(\'addtask\')">➕ '+t('addTask')+'</button>';
    // farm list
-   var rs=(d.routines||[]).filter(function(x){return x.farm===f}), ft=d.tasks.filter(function(x){return !x.mine&&x.site===f});
+   // Farm list = only the farm's repeating work (Routines tab), grouped by how often. Loose tasks from the Tasks sheet don't go here.
+   var rs=(d.routines||[]).filter(function(x){return x.farm===f});
    h+='<h2 style="margin-top:26px">🌾 '+t('farmList')+'</h2>'+(isIn?'':farmChips(f))+'<div class="sub">'+t('farmListSub')+'</div>';
-   rs.sort(function(a,b){return a.due.localeCompare(b.due)}).forEach(function(x){h+=routineRow(x)});
-   var lim=S.showAll?ft.length:8;
-   ft.slice(0,lim).forEach(function(x){h+=checkRow(x,sent)});
-   if(ft.length>lim)h+='<button class="btn ghost" onclick="S.showAll=1;render()">'+t('showMore')+' ('+(ft.length-lim)+')</button>';
-   if(!rs.length&&!ft.length)h+='<div class="card"><div class="t">'+t('noTasks')+'</div></div>';
+   [['daily',function(e){return e<=1}],['weekly',function(e){return e>1&&e<=7}],['monthly',function(e){return e>7}]].forEach(function(g){
+     var list=rs.filter(function(x){return g[1](x.every)}).sort(function(a,b){return a.due.localeCompare(b.due)});
+     if(!list.length)return;
+     h+='<div class="grp">'+t(g[0])+'</div>';
+     list.forEach(function(x){h+=routineRow(x)});
+   });
+   if(!rs.length)h+='<div class="card"><div class="t">'+t('noRoutines')+'</div></div>';
    if(d.recent&&d.recent.length){
      h+='<h2 style="margin-top:26px">'+t('recent')+'</h2>';
      d.recent.forEach(function(r){
@@ -309,15 +329,15 @@ var SCREENS={
    return h;
  },
  hours:function(){
-   var d=S.data.hours, h=header('home')+'<h2>⏱️ '+t('myHours')+'</h2>';
+   var d=S.data.hours, h=header('home')+'<h2>📅 '+t('myHours')+'</h2><div class="sub">'+t('dayRule')+'</div>';
    [['thisWeek',d.current],['lastWeek',d.last]].forEach(function(p){
      var w=p[1];
-     h+='<div class="box"><div class="row"><b>'+t(p[0])+'</b><span><b>'+w.worked+'</b> '+t('days')+' · <b>'+w.hours+'</b> '+t('hrs')+'</span></div>'+
+     h+='<div class="box"><div class="row"><b>'+t(p[0])+'</b><span>'+daysTxt(w)+'</span></div>'+
        '<div class="m" style="margin-bottom:8px">'+fd(w.from)+' – '+fd(w.to)+'</div>';
      w.days.forEach(function(x){
        var lab=x.day==='Full'?t('full'):x.day==='Half'?t('half'):x.day==='Off'?t('off'):(x.date>d.today?'':'—');
        h+='<div class="dayrow'+(x.date===d.today?' now':'')+'"><span>'+fd(x.date)+'</span><span class="pill" style="background:'+dayColor(x.day)+'">'+(lab||'·')+'</span>'+
-         '<span>'+(x.in?esc(x.in)+'–'+esc(x.out):'')+'</span><b>'+(x.hours?esc(x.hours)+' '+t('hrs'):'')+'</b></div>';
+         '<span>'+(x.in?esc(x.in)+'–'+esc(x.out):'')+'</span><b>'+esc(x.place||'')+'</b></div>';
      });
      h+='</div>';
    });
@@ -450,6 +470,9 @@ function farmChips(sel,action){
     h+='<button class="chip'+(f===sel?' on':'')+'" style="'+(f===sel?'background:'+(S.data.placeColors[f]||'#455A64')+';color:#fff':'')+'" onclick="'+(action?action.replace('%s',j):'openFarm('+j+')')+'">'+esc(f)+'</button>'});
   return h+'</div>';
 }
+// Kemuel counts days, not hours: Full or Half (more than 5 hours between clock-in and clock-out = Full; he can change it when approving).
+function daysTxt(w){var f=w.full!=null?w.full:w.days.filter(function(x){return x.day==='Full'}).length,hf=w.half!=null?w.half:w.days.filter(function(x){return x.day==='Half'}).length;
+  return '<b>'+f+'</b> '+t('fullN')+(hf?' · <b>'+hf+'</b> '+t('halfN'):'')}
 function dayColor(d){return d==='Full'?'var(--green)':d==='Half'?'var(--yellow)':d==='Off'?'#cfd8dc':'#fff'}
 function weekStrip(w,today){
   var h='<div class="week">';
