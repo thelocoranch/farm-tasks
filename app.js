@@ -121,16 +121,34 @@ async function start() {
   const saved = await box.get('screens'); if (saved) mount(saved.html);        // opens at once, even with no signal
   try {
     info = await api('boot', { version: saved && saved.version });
-    if (info.html) { await box.set('screens', { version: info.version, html: info.html }); if (!started) mount(info.html); else note = 'A newer version is ready. Close and reopen the app to get it.'; }
+    if (info.html) { await box.set('screens', { version: info.version, html: info.html }); if (!started) mount(info.html); else newer = info.version; }
     await resubscribe();
   } catch (e) {
     if (e.code === 'signed_out') { await box.del('token'); return signIn('email', 'Please sign in again.'); }
     if (!started) { $.innerHTML = '<h1>Farm Tasks</h1><div class="box"><p class="err">' + esc(e.message) + '</p><button data-fs="retry" class="go">Try again</button></div>'; return; }
     note = e.message;
   }
-  isReady(); settings();
+  isReady(); settings(); checked = Date.now(); if (newer) freshen();
   const q = new URLSearchParams(location.search).get('task'); if (q) { history.replaceState(null, '', './'); show(q); }
 }
+// A new version of the screens shows by itself: the app reloads as soon as nothing is being typed, said or filled in.
+// Phones keep an app in memory for days, so coming back to it also asks for a newer one.
+let newer = '', checked = 0, asking = false;
+const inUse = () => !!document.querySelector('#fs-voice, #fs-app [role=dialog]') || [...document.querySelectorAll('#fs-app textarea, #fs-app input:not([type=file]):not([type=checkbox])')].some(f => f.value.trim()) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+function freshen() {
+  if (!newer || document.hidden) return;
+  if (inUse()) return void setTimeout(freshen, 3000);
+  try { if (sessionStorage.getItem('fresh') === newer) return; sessionStorage.setItem('fresh', newer); } catch (e) { return; } // once per version, so it can never loop
+  location.reload();
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !started || !info || asking) return;
+  if (newer) return freshen();
+  if (Date.now() - checked < 6e4) return;
+  asking = true;
+  try { const saved = await box.get('screens'), b = await api('boot', { version: saved && saved.version }); checked = Date.now(); if (b.html) { await box.set('screens', { version: b.version, html: b.html }); newer = b.version; freshen(); } } catch (e) {}
+  asking = false;
+});
 // A tapped notification opens All tasks, already searched down to that one task.
 function show(id) {
   if (!id || !started) return;
